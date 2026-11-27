@@ -1,7 +1,6 @@
 {
   "name": "@formriff/permission-kit",
   "version": "0.1.0",
-  "private": true,
   "description": "Type-safe, framework-agnostic authorization toolkit. Define roles, permissions and policies once and enforce them everywhere.",
   "keywords": [
     "authorization",
