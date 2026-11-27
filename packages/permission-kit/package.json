@@ -1,0 +1,132 @@
+{
+  "name": "@formriff/permission-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Type-safe, framework-agnostic authorization toolkit. Define roles, permissions and policies once and enforce them everywhere.",
+  "keywords": [
+    "authorization",
+    "permissions",
+    "access-control",
+    "rbac",
+    "abac",
+    "rebac",
+    "multi-tenancy",
+    "typescript",
+    "react",
+    "vue",
+    "angular",
+    "svelte",
+    "nextjs",
+    "express",
+    "fastify",
+    "koa",
+    "hono",
+    "nestjs"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "@permission-kit/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "@permission-kit/source": "./src/react/index.ts",
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react/index.js"
+    },
+    "./vue": {
+      "@permission-kit/source": "./src/vue/index.ts",
+      "types": "./dist/vue/index.d.ts",
+      "default": "./dist/vue/index.js"
+    },
+    "./angular": {
+      "@permission-kit/source": "./src/angular/index.ts",
+      "types": "./dist/angular/index.d.ts",
+      "default": "./dist/angular/index.js"
+    },
+    "./server": {
+      "@permission-kit/source": "./src/server/index.ts",
+      "types": "./dist/server/index.d.ts",
+      "default": "./dist/server/index.js"
+    },
+    "./fetch": {
+      "@permission-kit/source": "./src/fetch/index.ts",
+      "types": "./dist/fetch/index.d.ts",
+      "default": "./dist/fetch/index.js"
+    },
+    "./next": {
+      "@permission-kit/source": "./src/next/index.ts",
+      "types": "./dist/next/index.d.ts",
+      "default": "./dist/next/index.js"
+    },
+    "./express": {
+      "@permission-kit/source": "./src/express/index.ts",
+      "types": "./dist/express/index.d.ts",
+      "default": "./dist/express/index.js"
+    },
+    "./fastify": {
+      "@permission-kit/source": "./src/fastify/index.ts",
+      "types": "./dist/fastify/index.d.ts",
+      "default": "./dist/fastify/index.js"
+    },
+    "./koa": {
+      "@permission-kit/source": "./src/koa/index.ts",
+      "types": "./dist/koa/index.d.ts",
+      "default": "./dist/koa/index.js"
+    },
+    "./hono": {
+      "@permission-kit/source": "./src/hono/index.ts",
+      "types": "./dist/hono/index.d.ts",
+      "default": "./dist/hono/index.js"
+    },
+    "./nest": {
+      "@permission-kit/source": "./src/nest/index.ts",
+      "types": "./dist/nest/index.d.ts",
+      "default": "./dist/nest/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=17",
+    "react": ">=18",
+    "vue": ">=3.3"
+  },
+  "peerDependenciesMeta": {
+    "@angular/core": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@angular/core": "^22.3.0",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "rxjs": "^7.8.2",
+    "typescript": "^7.0.2",
+    "vue": "^3.5.46"
+  }
+}
