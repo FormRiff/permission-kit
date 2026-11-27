@@ -68,6 +68,60 @@ On the client, pass it to the provider or plugin (`tenant` prop in React, `tenan
 > [!WARNING]
 > A user can put any organization id in a URL. That is fine: `tenantRoles` only contains the organizations the user really belongs to, so a foreign id simply yields no roles. Never build `tenantRoles` from the request.
 
+## Database per tenant
+
+A single backend can use one Permission Kit configuration across clinics while storing each clinic's patient records in its own database. The backend verifies membership and selects the database. Permission Kit evaluates the user's tenant roles and resource policy against the record loaded by the backend.
+
+In this Express example, `authenticate` sets `req.user` from a verified session. `tenantRegistry.findMembership(userId, slug)` looks up the requested clinic and the user's active membership in trusted server-side data. It returns the canonical `organizationId` and the user's roles for that clinic. `tenantDatabases.forTenant(id)` looks up the registered database and returns a handle with its own registered `organizationId`. These helpers belong to your application. Reject unknown database mappings.
+
+```js
+import { createPermissions } from '@formriff/permission-kit';
+import { authorize, getAuthorization } from '@formriff/permission-kit/express';
+
+const permissions = createPermissions({
+  permissions: ['patients:read'],
+  roles: { dietitian: ['patients:read'] },
+  tenancy: { resourceTenant: 'organizationId' },
+  policies: {
+    'patients:read': ({ subject, resource }) => resource?.dietitianId === subject.id,
+  },
+});
+
+router.get(
+  '/orgs/:org/patients/:id',
+  authenticate,
+  async (req, res, next) => {
+    try {
+      const membership = await tenantRegistry.findMembership(req.user.id, req.params.org);
+      if (!membership) {
+        res.sendStatus(403);
+        return;
+      }
+      req.tenantMembership = membership;
+      next();
+    } catch (error) {
+      next(error);
+    }
+  },
+  authorize(permissions, 'patients:read', {
+    subject: (req) => ({
+      id: req.user.id,
+      tenantRoles: { [req.tenantMembership.organizationId]: req.tenantMembership.roles },
+    }),
+    tenant: (req) => req.tenantMembership.organizationId,
+    resource: async (req) => {
+      const database = await tenantDatabases.forTenant(req.tenantMembership.organizationId);
+      const patient = await database.patients.findById(req.params.id);
+      if (!patient) return null;
+      return { ...patient, organizationId: database.organizationId };
+    },
+  }),
+  (_req, res) => res.json(getAuthorization(res).resource),
+);
+```
+
+The Express adapter loads the resource before it evaluates the permission, so the membership middleware runs first. The example assumes the patient table has no tenant column and uses the database handle's registered tenant identity for the resource check. If your rows already carry an `organizationId`, preserve it so the check can detect a mismatch. Use the verified tenant context for list queries and writes as well. Provisioning, connection pools, and migrations for the tenant databases belong to the application.
+
 ## Platform roles
 
 Global `roles` apply in every organization. Use them for the platform team, and combine them with [`superAdmin`](/authorization/super-admin) and [`platformPermissions`](/authorization/admin-hierarchy) to build a platform → organization admin hierarchy.

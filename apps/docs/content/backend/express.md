@@ -41,6 +41,8 @@ router.get(
 
 `getAuthorization(res)` returns the `{ access, resource, decisions }` of the request, so the handler reuses the loaded resource instead of querying again.
 
+If each organization has its own database, see [Database per tenant](/authorization/multi-tenancy#database-per-tenant) for membership verification and database routing.
+
 ## Several permissions
 
 ```ts
